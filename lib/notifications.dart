@@ -20,13 +20,14 @@ void callbackDispatcher() {
         if (data.days.isNotEmpty && data.days.first.rain > 0) {
           await notifications.show(
             plot.id.hashCode & 0x7fffffff,
-            'Rain may be coming',
-            'Rain is forecast today for ${plot.name}.',
+            'Podría llover',
+            'Se pronostica lluvia hoy en ${plot.name}.',
             const NotificationDetails(
               android: AndroidNotificationDetails(
                 'rain_alerts',
-                'Rain alerts',
-                channelDescription: 'Rain forecasts for saved plots',
+                'Avisos de lluvia',
+                channelDescription:
+                    'Pronósticos de lluvia para los terrenos guardados',
                 importance: Importance.defaultImportance,
               ),
             ),

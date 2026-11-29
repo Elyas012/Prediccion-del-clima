@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:workmanager/workmanager.dart';
 import 'notifications.dart';
@@ -17,6 +18,13 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MaterialApp(
     title: 'Siembra a Tiempo',
+    locale: const Locale('es'),
+    supportedLocales: const [Locale('es')],
+    localizationsDelegates: const [
+      GlobalMaterialLocalizations.delegate,
+      GlobalWidgetsLocalizations.delegate,
+      GlobalCupertinoLocalizations.delegate,
+    ],
     debugShowCheckedModeBanner: false,
     theme: ThemeData(
       useMaterial3: true,
@@ -91,14 +99,14 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       actions: [
         IconButton(
-          tooltip: 'About',
+          tooltip: 'Acerca de',
           onPressed: () => showAboutDialog(
             context: context,
             applicationName: 'Siembra a Tiempo',
             applicationVersion: '1.0',
             children: const [
               Text(
-                'Weather information from Open-Meteo. Forecasts may change and historical rainfall does not guarantee future rain.',
+                'Información meteorológica de Open-Meteo. Los pronósticos pueden cambiar y las lluvias anteriores no garantizan lluvias futuras.',
               ),
             ],
           ),
@@ -109,7 +117,7 @@ class _HomeScreenState extends State<HomeScreen> {
     floatingActionButton: FloatingActionButton.extended(
       onPressed: addPlot,
       icon: const Icon(Icons.add_location_alt_outlined),
-      label: const Text('Add plot'),
+      label: const Text('Agregar terreno'),
     ),
     body: loading
         ? const Center(child: CircularProgressIndicator())
@@ -129,7 +137,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Plan with the rain',
+                            'Planifica con la lluvia',
                             style: TextStyle(
                               fontSize: 25,
                               fontWeight: FontWeight.bold,
@@ -137,7 +145,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                           SizedBox(height: 8),
                           Text(
-                            'See the forecast for each of your plots and plan your next steps.',
+                            'Consulta el pronóstico de cada terreno y planifica tus actividades.',
                           ),
                         ],
                       ),
@@ -149,7 +157,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               const SizedBox(height: 24),
               Text(
-                'My plots',
+                'Mis terrenos',
                 style: Theme.of(
                   context,
                 ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
@@ -164,7 +172,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         Icon(Icons.landscape_outlined, size: 48),
                         SizedBox(height: 12),
                         Text(
-                          'No plots yet',
+                          'Aún no tienes terrenos',
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
@@ -172,7 +180,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                         SizedBox(height: 8),
                         Text(
-                          'Add a plot to see its rain forecast.',
+                          'Agrega un terreno para consultar el pronóstico de lluvia.',
                           textAlign: TextAlign.center,
                         ),
                       ],
@@ -246,7 +254,7 @@ class _PlotFormState extends State<PlotForm> {
     setState(() => locating = true);
     try {
       if (!await Geolocator.isLocationServiceEnabled()) {
-        throw Exception('Turn on location services first.');
+        throw Exception('Activa los servicios de ubicación primero.');
       }
       var permission = await Geolocator.checkPermission();
       if (permission == LocationPermission.denied) {
@@ -254,7 +262,7 @@ class _PlotFormState extends State<PlotForm> {
       }
       if (permission == LocationPermission.denied ||
           permission == LocationPermission.deniedForever) {
-        throw Exception('Location permission is needed to use GPS.');
+        throw Exception('Se necesita permiso de ubicación para usar el GPS.');
       }
       final position = await Geolocator.getCurrentPosition();
       if (mounted) {
@@ -265,8 +273,15 @@ class _PlotFormState extends State<PlotForm> {
       }
     } catch (e) {
       if (mounted) {
+        final message = e.toString();
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))),
+          SnackBar(
+            content: Text(
+              message.startsWith('Exception: ')
+                  ? message.replaceFirst('Exception: ', '')
+                  : 'No se pudo obtener la ubicación. Inténtalo de nuevo.',
+            ),
+          ),
         );
       }
     } finally {
@@ -276,14 +291,14 @@ class _PlotFormState extends State<PlotForm> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Add a plot')),
+    appBar: AppBar(title: const Text('Agregar terreno')),
     body: Form(
       key: form,
       child: ListView(
         padding: const EdgeInsets.all(20),
         children: [
           Text(
-            'Give your plot a name',
+            'Ponle un nombre a tu terreno',
             style: Theme.of(
               context,
             ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
@@ -292,37 +307,40 @@ class _PlotFormState extends State<PlotForm> {
           TextFormField(
             controller: name,
             decoration: const InputDecoration(
-              labelText: 'Plot name',
+              labelText: 'Nombre del terreno',
               prefixIcon: Icon(Icons.grass),
             ),
-            validator: (v) =>
-                v == null || v.trim().isEmpty ? 'Enter a plot name' : null,
+            validator: (v) => v == null || v.trim().isEmpty
+                ? 'Ingresa un nombre para el terreno'
+                : null,
           ),
           const SizedBox(height: 16),
           TextFormField(
             controller: zone,
             decoration: const InputDecoration(
-              labelText: 'Zone or sector',
+              labelText: 'Zona o sector',
               prefixIcon: Icon(Icons.place_outlined),
             ),
             validator: (v) =>
-                v == null || v.trim().isEmpty ? 'Enter a zone' : null,
+                v == null || v.trim().isEmpty ? 'Ingresa una zona' : null,
           ),
           const SizedBox(height: 24),
           Text(
-            'Choose a location',
+            'Elige una ubicación',
             style: Theme.of(
               context,
             ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 8),
-          const Text('Use your current location or select a point on the map.'),
+          const Text(
+            'Usa tu ubicación actual o selecciona un punto en el mapa.',
+          ),
           const SizedBox(height: 12),
           OutlinedButton.icon(
             onPressed: locating ? null : locate,
             icon: const Icon(Icons.my_location),
             label: Text(
-              locating ? 'Finding location...' : 'Use current location',
+              locating ? 'Buscando ubicación...' : 'Usar ubicación actual',
             ),
           ),
           OutlinedButton.icon(
@@ -342,13 +360,13 @@ class _PlotFormState extends State<PlotForm> {
               }
             },
             icon: const Icon(Icons.map_outlined),
-            label: const Text('Choose on map'),
+            label: const Text('Elegir en el mapa'),
           ),
           if (latitude != null)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 12),
               child: Text(
-                'Selected: ${latitude!.toStringAsFixed(5)}, ${longitude!.toStringAsFixed(5)}',
+                'Seleccionada: ${latitude!.toStringAsFixed(5)}, ${longitude!.toStringAsFixed(5)}',
               ),
             ),
           const SizedBox(height: 16),
@@ -357,7 +375,7 @@ class _PlotFormState extends State<PlotForm> {
               if (!form.currentState!.validate()) return;
               if (latitude == null) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Choose a location first.')),
+                  const SnackBar(content: Text('Primero elige una ubicación.')),
                 );
                 return;
               }
@@ -372,7 +390,7 @@ class _PlotFormState extends State<PlotForm> {
                 ),
               );
             },
-            child: const Text('Save plot'),
+            child: const Text('Guardar terreno'),
           ),
         ],
       ),
@@ -403,7 +421,11 @@ class _MapScreenState extends State<MapScreen> {
   }
 
   double fromY(double y) =>
-      math.atan(((math.exp(math.pi * (1 - 2 * y / math.pow(2, zoom))) - math.exp(-math.pi * (1 - 2 * y / math.pow(2, zoom)))) / 2)) *
+      math.atan(
+        ((math.exp(math.pi * (1 - 2 * y / math.pow(2, zoom))) -
+                math.exp(-math.pi * (1 - 2 * y / math.pow(2, zoom)))) /
+            2),
+      ) *
       180 /
       math.pi;
   @override
@@ -412,13 +434,13 @@ class _MapScreenState extends State<MapScreen> {
     final y = tileY(lat).floor();
     final count = 1 << zoom;
     return Scaffold(
-      appBar: AppBar(title: const Text('Choose a location')),
+      appBar: AppBar(title: const Text('Elige una ubicación')),
       body: Column(
         children: [
           const Padding(
             padding: EdgeInsets.all(12),
             child: Text(
-              'Tap the map to select a point. Use the arrows to move.',
+              'Toca el mapa para elegir un punto. Usa las flechas para desplazarte.',
             ),
           ),
           Expanded(
@@ -502,43 +524,43 @@ class _MapScreenState extends State<MapScreen> {
             ),
           ),
           const Text(
-            'Â© OpenStreetMap contributors',
+            '© colaboradores de OpenStreetMap',
             style: TextStyle(fontSize: 11),
           ),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               IconButton(
-                tooltip: 'Zoom out',
+                tooltip: 'Alejar',
                 onPressed: zoom > 2 ? () => setState(() => zoom--) : null,
                 icon: const Icon(Icons.remove),
               ),
               IconButton(
-                tooltip: 'Move west',
+                tooltip: 'Mover al oeste',
                 onPressed: () => setState(
                   () => lon = (lon - 360 / count).clamp(-179.9, 179.9),
                 ),
                 icon: const Icon(Icons.arrow_back),
               ),
               IconButton(
-                tooltip: 'Move north',
+                tooltip: 'Mover al norte',
                 onPressed: () => setState(() => lat = fromY(tileY(lat) - 1)),
                 icon: const Icon(Icons.arrow_upward),
               ),
               IconButton(
-                tooltip: 'Move south',
+                tooltip: 'Mover al sur',
                 onPressed: () => setState(() => lat = fromY(tileY(lat) + 1)),
                 icon: const Icon(Icons.arrow_downward),
               ),
               IconButton(
-                tooltip: 'Move east',
+                tooltip: 'Mover al este',
                 onPressed: () => setState(
                   () => lon = (lon + 360 / count).clamp(-179.9, 179.9),
                 ),
                 icon: const Icon(Icons.arrow_forward),
               ),
               IconButton(
-                tooltip: 'Zoom in',
+                tooltip: 'Acercar',
                 onPressed: zoom < 17 ? () => setState(() => zoom++) : null,
                 icon: const Icon(Icons.add),
               ),
@@ -552,7 +574,7 @@ class _MapScreenState extends State<MapScreen> {
                 onPressed: selected || widget.latitude != null
                     ? () => Navigator.pop(context, [lat, lon])
                     : null,
-                child: const Text('Confirm location'),
+                child: const Text('Confirmar ubicación'),
               ),
             ),
           ),
@@ -631,22 +653,24 @@ class _PlotScreenState extends State<PlotScreen> {
         title: Text(plot.name),
         actions: [
           IconButton(
-            tooltip: 'Delete plot',
+            tooltip: 'Eliminar terreno',
             icon: const Icon(Icons.delete_outline),
             onPressed: () async {
               final confirmed = await showDialog<bool>(
                 context: context,
                 builder: (context) => AlertDialog(
-                  title: const Text('Delete this plot?'),
-                  content: Text('Remove ${plot.name} from your saved plots?'),
+                  title: const Text('¿Eliminar este terreno?'),
+                  content: Text(
+                    '¿Quieres eliminar ${plot.name} de tus terrenos guardados?',
+                  ),
                   actions: [
                     TextButton(
                       onPressed: () => Navigator.pop(context, false),
-                      child: const Text('Cancel'),
+                      child: const Text('Cancelar'),
                     ),
                     TextButton(
                       onPressed: () => Navigator.pop(context, true),
-                      child: const Text('Delete'),
+                      child: const Text('Eliminar'),
                     ),
                   ],
                 ),
@@ -669,9 +693,9 @@ class _PlotScreenState extends State<PlotScreen> {
           const SizedBox(height: 16),
           Card(
             child: SwitchListTile(
-              title: const Text('Rain alerts'),
+              title: const Text('Avisos de lluvia'),
               subtitle: const Text(
-                'Check for rain automatically when connected',
+                'Consultar la lluvia automáticamente cuando haya conexión',
               ),
               secondary: const Icon(Icons.notifications_outlined),
               value: plot.alerts,
@@ -681,7 +705,7 @@ class _PlotScreenState extends State<PlotScreen> {
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(
                         content: Text(
-                          'Allow notifications in Android settings to receive alerts.',
+                          'Permite las notificaciones en los ajustes de Android para recibir avisos.',
                         ),
                       ),
                     );
@@ -698,12 +722,12 @@ class _PlotScreenState extends State<PlotScreen> {
             segments: const [
               ButtonSegment(
                 value: false,
-                label: Text('Forecast'),
+                label: Text('Pronóstico'),
                 icon: Icon(Icons.cloud_outlined),
               ),
               ButtonSegment(
                 value: true,
-                label: Text('History'),
+                label: Text('Historial'),
                 icon: Icon(Icons.history),
               ),
             ],
@@ -755,7 +779,7 @@ class _PlotScreenState extends State<PlotScreen> {
             )
           else
             Text(
-              'Next 15 days',
+              'Próximos 15 días',
               style: Theme.of(
                 context,
               ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
@@ -772,13 +796,13 @@ class _PlotScreenState extends State<PlotScreen> {
                 const Icon(Icons.cloud_off, size: 48),
                 const SizedBox(height: 12),
                 const Text(
-                  'No saved data is available. Connect to the internet and try again.',
+                  'No hay datos guardados. Conéctate a internet e inténtalo de nuevo.',
                   textAlign: TextAlign.center,
                 ),
                 TextButton.icon(
                   onPressed: refresh,
                   icon: const Icon(Icons.refresh),
-                  label: const Text('Try again'),
+                  label: const Text('Reintentar'),
                 ),
               ],
             )
@@ -786,7 +810,7 @@ class _PlotScreenState extends State<PlotScreen> {
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 10),
               child: Text(
-                '${offline ? 'Offline Â· Saved' : 'Updated'}: ${date(data!.updatedAt)} ${data!.updatedAt.hour.toString().padLeft(2, '0')}:${data!.updatedAt.minute.toString().padLeft(2, '0')}',
+                '${offline ? 'Sin conexión · Guardado' : 'Actualizado'}: ${date(data!.updatedAt)} ${data!.updatedAt.hour.toString().padLeft(2, '0')}:${data!.updatedAt.minute.toString().padLeft(2, '0')}',
                 style: TextStyle(
                   color: offline ? Colors.deepOrange : Colors.black54,
                 ),
@@ -799,8 +823,8 @@ class _PlotScreenState extends State<PlotScreen> {
                   padding: const EdgeInsets.all(16),
                   child: Text(
                     data!.days.any((d) => d.rain > 0)
-                        ? 'Rain is possible in the coming days. Consider the forecast when planning field work.'
-                        : 'No rain is currently forecast. Check again before planning field work.',
+                        ? 'Es posible que llueva en los próximos días. Ten en cuenta el pronóstico al planificar tus actividades.'
+                        : 'Por ahora no se esperan lluvias. Vuelve a consultar antes de planificar tus actividades.',
                   ),
                 ),
               ),
@@ -808,7 +832,7 @@ class _PlotScreenState extends State<PlotScreen> {
               const Padding(
                 padding: EdgeInsets.only(bottom: 8),
                 child: Text(
-                  'Past rainfall is a reference, not a prediction of future rain.',
+                  'Las lluvias anteriores son una referencia y no predicen lluvias futuras.',
                 ),
               ),
             ...data!.days.map(
@@ -821,8 +845,8 @@ class _PlotScreenState extends State<PlotScreen> {
                   title: Text(date(day.date)),
                   subtitle: Text(
                     day.rain > 0
-                        ? 'Rain possible Â· ${day.rain.toStringAsFixed(1)} mm'
-                        : 'No rain indicated',
+                        ? 'Posible lluvia · ${day.rain.toStringAsFixed(1)} mm'
+                        : 'No se indica lluvia',
                   ),
                   trailing: day.probability == null
                       ? null
@@ -832,13 +856,13 @@ class _PlotScreenState extends State<PlotScreen> {
             ),
             const SizedBox(height: 12),
             const Text(
-              'Forecasts can change. Rainfall estimates are not guaranteed.',
+              'Los pronósticos pueden cambiar. Las estimaciones de lluvia no están garantizadas.',
               style: TextStyle(color: Colors.black54),
             ),
             TextButton.icon(
               onPressed: refresh,
               icon: const Icon(Icons.refresh),
-              label: const Text('Refresh'),
+              label: const Text('Actualizar'),
             ),
           ],
         ],
@@ -846,4 +870,3 @@ class _PlotScreenState extends State<PlotScreen> {
     );
   }
 }
-
