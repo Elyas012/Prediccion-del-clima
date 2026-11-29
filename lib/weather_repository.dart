@@ -50,19 +50,31 @@ class WeatherData {
 }
 
 class WeatherDay {
-  WeatherDay({required this.date, required this.rain, this.probability});
+  WeatherDay({
+    required this.date,
+    required this.rain,
+    this.probability,
+    this.high,
+    this.low,
+  });
   final DateTime date;
   final double rain;
   final int? probability;
+  final double? high;
+  final double? low;
   Map<String, dynamic> toJson() => {
     'date': date.toIso8601String(),
     'rain': rain,
     'probability': probability,
+    'high': high,
+    'low': low,
   };
   factory WeatherDay.fromJson(Map<String, dynamic> json) => WeatherDay(
     date: DateTime.parse(json['date']),
     rain: (json['rain'] as num).toDouble(),
     probability: json['probability'] as int?,
+    high: (json['high'] as num?)?.toDouble(),
+    low: (json['low'] as num?)?.toDouble(),
   );
 }
 
@@ -100,7 +112,7 @@ class WeatherRepository {
       'longitude': '${plot.longitude}',
       'daily': history
           ? 'precipitation_sum'
-          : 'precipitation_sum,precipitation_probability_max',
+          : 'precipitation_sum,precipitation_probability_max,temperature_2m_max,temperature_2m_min',
       'timezone': 'auto',
     };
     if (history) {
@@ -124,6 +136,8 @@ class WeatherRepository {
     final dates = daily['time'] as List;
     final rains = daily['precipitation_sum'] as List;
     final probabilities = daily['precipitation_probability_max'] as List?;
+    final highs = daily['temperature_2m_max'] as List?;
+    final lows = daily['temperature_2m_min'] as List?;
     final days = <WeatherDay>[];
     for (var i = 0; i < dates.length; i++) {
       if (rains[i] != null) {
@@ -132,6 +146,8 @@ class WeatherRepository {
             date: DateTime.parse(dates[i]),
             rain: (rains[i] as num).toDouble(),
             probability: probabilities?[i] as int?,
+            high: (highs?[i] as num?)?.toDouble(),
+            low: (lows?[i] as num?)?.toDouble(),
           ),
         );
       }
