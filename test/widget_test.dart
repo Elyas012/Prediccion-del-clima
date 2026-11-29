@@ -24,6 +24,21 @@ void main() {
     expect(plots.single.alerts, isTrue);
   });
 
+  test('saved forecasts retain temperature and rain values', () {
+    final day = WeatherDay(
+      date: DateTime(2026, 11, 28),
+      rain: 2.4,
+      probability: 70,
+      high: 25,
+      low: 14,
+    );
+    final saved = WeatherDay.fromJson(day.toJson());
+    expect(saved.high, 25);
+    expect(saved.low, 14);
+    expect(saved.rain, 2.4);
+    expect(saved.probability, 70);
+  });
+
   testWidgets('a new user can open the plot form', (tester) async {
     SharedPreferences.setMockInitialValues({});
     await tester.pumpWidget(const MyApp());
@@ -33,5 +48,20 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Elige una ubicación'), findsOneWidget);
     expect(find.byType(TextFormField), findsNWidgets(2));
+  });
+
+  testWidgets('main tabs are available without saved plots', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    await tester.pumpWidget(const MyApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Terrenos'));
+    await tester.pumpAndSettle();
+    expect(find.text('Mis terrenos'), findsOneWidget);
+    await tester.tap(find.text('Avisos'));
+    await tester.pumpAndSettle();
+    expect(find.text('Aún no tienes terrenos'), findsOneWidget);
+    await tester.tap(find.text('Historial'));
+    await tester.pumpAndSettle();
+    expect(find.text('Aún no tienes terrenos'), findsOneWidget);
   });
 }

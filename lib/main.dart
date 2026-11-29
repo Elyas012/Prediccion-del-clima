@@ -1,13 +1,23 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:workmanager/workmanager.dart';
 import 'notifications.dart';
 import 'weather_repository.dart';
+import 'dashboard.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  SystemChrome.setSystemUIOverlayStyle(
+    const SystemUiOverlayStyle(
+      statusBarColor: Color(0xff063b25),
+      statusBarIconBrightness: Brightness.light,
+      systemNavigationBarColor: Colors.black,
+      systemNavigationBarIconBrightness: Brightness.light,
+    ),
+  );
   await initializeNotifications();
   await Workmanager().initialize(callbackDispatcher);
   runApp(const MyApp());
@@ -29,11 +39,11 @@ class MyApp extends StatelessWidget {
     theme: ThemeData(
       useMaterial3: true,
       colorScheme: ColorScheme.fromSeed(
-        seedColor: const Color(0xff527347),
-        surface: const Color(0xfff8f8f1),
+        seedColor: const Color(0xff145127),
+        surface: const Color(0xfff3f0e5),
       ),
-      scaffoldBackgroundColor: const Color(0xfff8f8f1),
-      appBarTheme: const AppBarTheme(backgroundColor: Color(0xfff8f8f1)),
+      scaffoldBackgroundColor: const Color(0xfff3f0e5),
+      appBarTheme: const AppBarTheme(backgroundColor: Color(0xfff3f0e5)),
       cardTheme: CardThemeData(
         color: Colors.white,
         elevation: 0,
@@ -43,7 +53,7 @@ class MyApp extends StatelessWidget {
         border: OutlineInputBorder(),
       ),
     ),
-    home: const HomeScreen(),
+    home: const Dashboard(),
   );
 }
 
@@ -291,7 +301,18 @@ class _PlotFormState extends State<PlotForm> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Agregar terreno')),
+    appBar: PreferredSize(
+      preferredSize: Size.fromHeight(160 + MediaQuery.paddingOf(context).top),
+      child: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            const BrandHeader(onAlerts: null),
+            AppBar(primary: false, title: const Text('Agregar terreno')),
+          ],
+        ),
+      ),
+    ),
     body: Form(
       key: form,
       child: ListView(
@@ -434,7 +455,18 @@ class _MapScreenState extends State<MapScreen> {
     final y = tileY(lat).floor();
     final count = 1 << zoom;
     return Scaffold(
-      appBar: AppBar(title: const Text('Elige una ubicación')),
+      appBar: PreferredSize(
+        preferredSize: Size.fromHeight(160 + MediaQuery.paddingOf(context).top),
+        child: SafeArea(
+          bottom: false,
+          child: Column(
+            children: [
+              const BrandHeader(onAlerts: null),
+              AppBar(primary: false, title: const Text('Elige una ubicación')),
+            ],
+          ),
+        ),
+      ),
       body: Column(
         children: [
           const Padding(
