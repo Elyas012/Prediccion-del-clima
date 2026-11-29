@@ -1,4 +1,4 @@
-﻿import 'dart:math' as math;
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'main.dart' show PlotForm;
 import 'notifications.dart';
@@ -878,45 +878,53 @@ class _LogoPainter extends CustomPainter {
   const _LogoPainter();
   @override
   void paint(Canvas canvas, Size size) {
+    canvas.scale(size.width / 66, size.height / 70);
+    canvas.translate(-21, -18);
     final white = Paint()..color = Colors.white;
     final gold = Paint()
-      ..color = const Color(0xffd5a042)
+      ..color = const Color(0xffd9a341)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 5
+      ..strokeWidth = 5.5
       ..strokeCap = StrokeCap.round;
     final lime = Paint()
-      ..color = const Color(0xff91c35d)
+      ..color = const Color(0xff93c761)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 5
+      ..strokeWidth = 5.5
       ..strokeCap = StrokeCap.round;
     final leaf = Path()
-      ..moveTo(25, 23)
-      ..cubicTo(11, 22, 7, 12, 8, 4)
-      ..cubicTo(20, 4, 28, 11, 25, 23)
+      ..moveTo(50, 45)
+      ..cubicTo(34, 44, 28, 33, 28, 20)
+      ..cubicTo(42, 20, 51, 29, 50, 45)
       ..close();
     canvas.drawPath(leaf, white);
     final other = Path()
-      ..moveTo(27, 24)
-      ..cubicTo(27, 10, 35, 4, 48, 3)
-      ..cubicTo(46, 15, 38, 22, 27, 24)
+      ..moveTo(53, 45)
+      ..cubicTo(53, 29, 64, 20, 80, 19)
+      ..cubicTo(78, 34, 68, 43, 53, 45)
       ..close();
     canvas.drawPath(other, white);
     canvas.drawPath(
       Path()
-        ..moveTo(3, 32)
-        ..quadraticBezierTo(17, 31, 25, 39),
+        ..moveTo(22, 58)
+        ..cubicTo(33, 56, 42, 58, 50, 64),
       lime,
     );
     canvas.drawPath(
       Path()
-        ..moveTo(8, 43)
-        ..quadraticBezierTo(23, 28, 48, 29),
+        ..moveTo(25, 66)
+        ..cubicTo(31, 63, 36, 63, 41, 65),
+      lime,
+    );
+    canvas.drawPath(
+      Path()
+        ..moveTo(31, 77)
+        ..cubicTo(43, 63, 58, 57, 82, 57),
       gold,
     );
     canvas.drawPath(
       Path()
-        ..moveTo(22, 48)
-        ..quadraticBezierTo(32, 36, 49, 35),
+        ..moveTo(50, 83)
+        ..cubicTo(58, 72, 68, 69, 82, 69),
       gold,
     );
   }
@@ -1372,4 +1380,3 @@ class _HistoryPageState extends State<HistoryPage> {
     );
   }
 }
-
