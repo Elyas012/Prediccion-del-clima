@@ -1,30 +1,28 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:prediccion_del_clima/main.dart';
+import 'package:prediccion_del_clima/weather_repository.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
+  test('plots persist their location and alert preference', () async {
+    SharedPreferences.setMockInitialValues({});
+    final repository = WeatherRepository();
+    await repository.savePlots([Plot(id: '1', name: 'North field', zone: 'Quito', latitude: -0.2, longitude: -78.5, alerts: true)]);
+    final plots = await repository.loadPlots();
+    expect(plots.single.name, 'North field');
+    expect(plots.single.latitude, -0.2);
+    expect(plots.single.alerts, isTrue);
+  });
+
+  testWidgets('a new user can open the plot form', (tester) async {
+    SharedPreferences.setMockInitialValues({});
     await tester.pumpWidget(const MyApp());
-
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
-
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(find.text('No plots yet'), findsOneWidget);
+    await tester.tap(find.text('Add plot'));
+    await tester.pumpAndSettle();
+    expect(find.text('Choose a location'), findsOneWidget);
+    expect(find.byType(TextFormField), findsNWidgets(2));
   });
 }
