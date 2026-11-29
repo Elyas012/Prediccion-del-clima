@@ -1,4 +1,4 @@
-import 'dart:math' as math;
+﻿import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'main.dart' show PlotForm;
 import 'notifications.dart';
@@ -400,7 +400,7 @@ class _DashboardState extends State<Dashboard> {
       subtitle: rainy.isEmpty
           ? 'Consulta el pronóstico antes de planificar.'
           : 'Condiciones para planificar tu siembra.',
-      icon: rainy.isEmpty ? Icons.wb_sunny_outlined : Icons.cloudy_snowing,
+      icon: rainy.isEmpty ? Icons.wb_sunny_outlined : Icons.thunderstorm,
       footer: rainy.isEmpty
           ? 'Sin lluvia en los próximos días'
           : 'Próxima lluvia: ${formatDate(rainy.first.date)}',
@@ -454,7 +454,7 @@ class _DashboardState extends State<Dashboard> {
               style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold),
             ),
             Icon(
-              rain ? Icons.cloudy_snowing : Icons.wb_sunny_outlined,
+              rain ? Icons.thunderstorm : Icons.wb_sunny_outlined,
               color: rain ? const Color(0xff248fc8) : const Color(0xffdcad35),
               size: 27,
             ),
@@ -662,7 +662,7 @@ class _DashboardState extends State<Dashboard> {
           subtitle: rainy.isEmpty
               ? 'Revisa el pronóstico actualizado de tu terreno.'
               : 'En ${selected!.name}, a partir del ${formatDate(rainy.first.date)}.',
-          icon: Icons.cloudy_snowing,
+          icon: Icons.thunderstorm,
         ),
         const SizedBox(height: 12),
         const SurfaceCard(
@@ -1259,7 +1259,7 @@ class _HistoryPageState extends State<HistoryPage> {
         const IllustrationBanner(
           title: 'Historial de lluvias',
           subtitle: 'Precipitación mensual del año seleccionado.',
-          icon: Icons.cloudy_snowing,
+          icon: Icons.thunderstorm,
         ),
         const SizedBox(height: 10),
         if (loading)
@@ -1372,3 +1372,4 @@ class _HistoryPageState extends State<HistoryPage> {
     );
   }
 }
+
